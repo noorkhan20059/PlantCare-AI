@@ -69,9 +69,14 @@ function resizeDataUrl(
       }
 
       ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-      const outputMime: 'image/jpeg' | 'image/png' | 'image/webp' =
+      let outputMime: 'image/jpeg' | 'image/png' | 'image/webp' =
         preferredMime === 'image/png' || preferredMime === 'image/webp' ? preferredMime : 'image/jpeg';
-      const resizedDataUrl = canvas.toDataURL(outputMime, 0.9);
+      let resizedDataUrl = canvas.toDataURL(outputMime, 0.88);
+      // Keep payload well under Vercel's 4.5 MB serverless request body limit
+      if (resizedDataUrl.length > 2.5 * 1024 * 1024 && outputMime !== 'image/jpeg') {
+        outputMime = 'image/jpeg';
+        resizedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+      }
       const base64 = resizedDataUrl.split(',')[1] ?? '';
 
       const maxSide = Math.max(targetWidth, targetHeight);

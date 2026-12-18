@@ -46,6 +46,15 @@ type AnalysisStatus = 'EMPTY' | 'IMAGE_SELECTED' | 'ANALYZING' | 'SUCCESS' | 'ER
 
 function formatApiError(status: number, code?: string, serverMessage?: string): string {
   if (serverMessage) return serverMessage;
+  if (code === 'CONFIGURATION_ERROR') {
+    return 'Server configuration error: GEMINI_API_KEY is missing in environment variables.';
+  }
+  if (code === 'GEMINI_AUTH_ERROR') {
+    return 'Invalid Gemini API credentials or permissions. Please check GEMINI_API_KEY.';
+  }
+  if (code === 'GEMINI_MODEL_ERROR') {
+    return 'Configured Gemini vision model is unavailable. Please verify GEMINI_MODEL.';
+  }
   switch (status) {
     case 401:
       return 'Invalid API credentials. Please check GEMINI_API_KEY configuration.';
@@ -57,6 +66,10 @@ function formatApiError(status: number, code?: string, serverMessage?: string): 
       return 'Image payload is too large. Please select an image under 10 MB.';
     case 429:
       return 'API rate limit exceeded. Please wait a moment and click Retry Analysis.';
+    case 500:
+      return 'Server error while running plant analysis. Check Vercel Function Logs and GEMINI_API_KEY configuration.';
+    case 502:
+      return 'Received an invalid response from the AI service. Please click Retry Analysis.';
     case 503:
       return 'AI provider is temporarily unavailable. Your image is preserved — please retry shortly.';
     case 504:
@@ -222,7 +235,7 @@ export const DiseaseDetectionView: React.FC<DiseaseDetectionViewProps> = ({
 
       let response: Response;
       try {
-        response = await fetch('/api/analyze-plant', {
+        response = await fetch('/api/detect', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

@@ -1,1 +1,1 @@
-export { default } from './analyze-plant';
+export { default } from './analyze-plant.js';

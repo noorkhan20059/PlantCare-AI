@@ -4,17 +4,16 @@ export const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/web
 export const MAX_BASE64_LENGTH = 14 * 1024 * 1024; // ~10 MB binary
 
 export type GeminiErrorCode =
-  | 'MISSING_API_KEY'
+  | 'CONFIGURATION_ERROR'
   | 'INVALID_IMAGE'
-  | 'PAYLOAD_TOO_LARGE'
-  | 'INVALID_API_KEY'
-  | 'API_PERMISSION_DENIED'
-  | 'MODEL_NOT_FOUND'
-  | 'RATE_LIMIT_EXCEEDED'
-  | 'AI_SERVICE_UNAVAILABLE'
-  | 'REQUEST_TIMEOUT'
+  | 'IMAGE_TOO_LARGE'
+  | 'GEMINI_AUTH_ERROR'
+  | 'GEMINI_MODEL_ERROR'
+  | 'GEMINI_RATE_LIMIT'
+  | 'GEMINI_SERVICE_UNAVAILABLE'
+  | 'GEMINI_TIMEOUT'
   | 'INVALID_AI_RESPONSE'
-  | 'INTERNAL_ERROR';
+  | 'INTERNAL_SERVER_ERROR';
 
 export class GeminiServiceError extends Error {
   status: number;
@@ -168,8 +167,8 @@ function getApiKey(): string {
   if (!raw || raw === 'MY_GEMINI_API_KEY' || raw === 'your_api_key_here') {
     throw new GeminiServiceError(
       500,
-      'MISSING_API_KEY',
-      'GEMINI_API_KEY is not configured. Add a valid Gemini API key in .env (local) or Vercel Project Settings > Environment Variables.',
+      'CONFIGURATION_ERROR',
+      'Server configuration error: GEMINI_API_KEY is missing. Add GEMINI_API_KEY in Vercel Project Settings > Environment Variables and redeploy.',
     );
   }
   return raw;
@@ -203,56 +202,56 @@ export function mapGeminiError(err: unknown): GeminiServiceError {
   if (lower.includes('401') || lower.includes('unauthenticated') || lower.includes('api_key_invalid') || lower.includes('api key not valid')) {
     return new GeminiServiceError(
       401,
-      'INVALID_API_KEY',
+      'GEMINI_AUTH_ERROR',
       'Invalid Gemini API credentials. Please verify GEMINI_API_KEY in your environment variables.',
     );
   }
   if (lower.includes('403') || lower.includes('permission_denied')) {
     return new GeminiServiceError(
       403,
-      'API_PERMISSION_DENIED',
-      'Gemini API access or permission denied. Check API key permissions and billing/quota status.',
+      'GEMINI_AUTH_ERROR',
+      'Gemini API access or permission denied. Check API key permissions and quota status.',
     );
   }
   if (lower.includes('404') || lower.includes('not_found') || lower.includes('no longer available')) {
     return new GeminiServiceError(
       404,
-      'MODEL_NOT_FOUND',
+      'GEMINI_MODEL_ERROR',
       'Configured Gemini vision model is unavailable. Verify GEMINI_MODEL in your environment variables.',
     );
   }
   if (lower.includes('413') || lower.includes('payload too large')) {
     return new GeminiServiceError(
       413,
-      'PAYLOAD_TOO_LARGE',
+      'IMAGE_TOO_LARGE',
       'Image payload is too large for processing. Please upload a smaller image under 10 MB.',
     );
   }
   if (lower.includes('429') || lower.includes('resource_exhausted') || lower.includes('rate limit') || lower.includes('quota')) {
     return new GeminiServiceError(
       429,
-      'RATE_LIMIT_EXCEEDED',
+      'GEMINI_RATE_LIMIT',
       'Gemini API rate limit exceeded. Please wait a moment and retry.',
     );
   }
   if (lower.includes('504') || lower.includes('timeout') || lower.includes('timed out') || lower.includes('abort')) {
     return new GeminiServiceError(
       504,
-      'REQUEST_TIMEOUT',
+      'GEMINI_TIMEOUT',
       'The AI analysis request timed out. Please retry with a clear photo.',
     );
   }
   if (lower.includes('503') || lower.includes('unavailable') || lower.includes('overloaded') || lower.includes('high demand')) {
     return new GeminiServiceError(
       503,
-      'AI_SERVICE_UNAVAILABLE',
+      'GEMINI_SERVICE_UNAVAILABLE',
       'Plant analysis service is temporarily unavailable due to high demand. Please retry shortly.',
     );
   }
 
   return new GeminiServiceError(
     500,
-    'INTERNAL_ERROR',
+    'INTERNAL_SERVER_ERROR',
     process.env.NODE_ENV === 'development'
       ? msg || 'Unexpected error during Gemini analysis.'
       : 'Plant analysis failed due to an internal server error.',
@@ -347,17 +346,43 @@ export function prepareImageInput(imageBase64: unknown, mimeType: unknown): { cl
   }
 
   if (cleanBase64.length > MAX_BASE64_LENGTH) {
-    throw new GeminiServiceError(413, 'PAYLOAD_TOO_LARGE', 'Image exceeds the 10 MB limit after encoding.');
+    throw new GeminiServiceError(413, 'IMAGE_TOO_LARGE', 'Image exceeds the 10 MB limit after encoding.');
   }
 
   return { cleanBase64, mimeType: detectedMime };
+}
+
+function safeParseJson(rawText: string): Record<string, unknown> {
+  const cleaned = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  try {
+    const parsed = JSON.parse(cleaned);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Parsed JSON is not an object.');
+    }
+    return parsed as Record<string, unknown>;
+  } catch {
+    throw new GeminiServiceError(
+      502,
+      'INVALID_AI_RESPONSE',
+      'Gemini returned an invalid JSON diagnosis format. Please retry.',
+    );
+  }
 }
 
 export async function analyzePlantImage(
   imageBase64: unknown,
   mimeType: unknown,
 ): Promise<{ diagnosis: NormalizedDiagnosis; modelUsed: string }> {
+  const startTime = Date.now();
   const { cleanBase64, mimeType: normalizedMime } = prepareImageInput(imageBase64, mimeType);
+  const approxBytes = Math.round((cleanBase64.length * 3) / 4);
+  console.log(`[PlantCare API] Request prepared: mime=${normalizedMime}, bytes=${approxBytes}`);
+
   const ai = getGeminiClient();
   const models = getConfiguredModels();
 
@@ -367,6 +392,7 @@ export async function analyzePlantImage(
     const maxAttempts = 2;
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       try {
+        console.log(`[PlantCare API] Gemini request started: model=${model}, attempt=${attempt + 1}`);
         const response = await ai.models.generateContent({
           model,
           contents: [
@@ -394,30 +420,32 @@ export async function analyzePlantImage(
           },
         });
 
+        console.log(`[PlantCare API] Gemini response received: model=${model}`);
         const rawText = response.text?.trim();
         if (!rawText) {
           throw new GeminiServiceError(502, 'INVALID_AI_RESPONSE', 'Gemini returned an empty response.');
         }
 
-        const parsed = JSON.parse(rawText) as Record<string, unknown>;
+        const parsed = safeParseJson(rawText);
+        const diagnosis = normalizeDiagnosis(parsed);
+        console.log(`[PlantCare API] Parsing completed in ${Date.now() - startTime}ms (model=${model})`);
         return {
-          diagnosis: normalizeDiagnosis(parsed),
+          diagnosis,
           modelUsed: model,
         };
       } catch (err: unknown) {
         lastError = err;
         const mapped = mapGeminiError(err);
-        // Do not retry auth, permission, or invalid payload errors
+        console.warn(`[PlantCare API] Attempt failed: model=${model}, status=${mapped.status}, code=${mapped.code}`);
         if (
-          mapped.code === 'INVALID_API_KEY' ||
-          mapped.code === 'API_PERMISSION_DENIED' ||
+          mapped.code === 'CONFIGURATION_ERROR' ||
+          mapped.code === 'GEMINI_AUTH_ERROR' ||
           mapped.code === 'INVALID_IMAGE' ||
-          mapped.code === 'PAYLOAD_TOO_LARGE'
+          mapped.code === 'IMAGE_TOO_LARGE'
         ) {
           throw mapped;
         }
-        // If model not found (404), move straight to the next fallback model
-        if (mapped.code === 'MODEL_NOT_FOUND') {
+        if (mapped.code === 'GEMINI_MODEL_ERROR') {
           break;
         }
         if (isRetryableError(err) && attempt < maxAttempts - 1) {
@@ -481,7 +509,7 @@ export async function chatWithPlantAssistant(params: {
     } catch (err) {
       lastError = err;
       const mapped = mapGeminiError(err);
-      if (mapped.code === 'INVALID_API_KEY' || mapped.code === 'API_PERMISSION_DENIED') {
+      if (mapped.code === 'CONFIGURATION_ERROR' || mapped.code === 'GEMINI_AUTH_ERROR') {
         throw mapped;
       }
     }

@@ -1,4 +1,4 @@
-import { chatWithPlantAssistant, mapGeminiError } from '../lib/gemini';
+import { chatWithPlantAssistant, mapGeminiError } from '../lib/gemini.js';
 
 interface VercelRequest {
   method?: string;
@@ -20,7 +20,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const { messages, language, activePlantContext } = req.body ?? {};
+    const rawBody =
+      typeof req.body === 'string' ? (JSON.parse(req.body) as Record<string, unknown>) : req.body ?? {};
+    const { messages, language, activePlantContext } = rawBody;
     if (!Array.isArray(messages) || messages.length === 0) {
       res.status(400).json({
         success: false,

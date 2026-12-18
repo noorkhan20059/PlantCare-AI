@@ -1,4 +1,4 @@
-import { analyzePlantImage, mapGeminiError } from '../lib/gemini';
+import { analyzePlantImage, mapGeminiError } from '../lib/gemini.js';
 
 interface VercelRequest {
   method?: string;
@@ -20,7 +20,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const { imageBase64, mimeType, requestId, imageHash } = req.body ?? {};
+    console.log('[PlantCare API] Request received: /api/detect');
+    const rawBody =
+      typeof req.body === 'string' ? (JSON.parse(req.body) as Record<string, unknown>) : req.body ?? {};
+    const { imageBase64, mimeType, requestId, imageHash } = rawBody;
     const { diagnosis, modelUsed } = await analyzePlantImage(imageBase64, mimeType);
 
     res.status(200).json({
@@ -32,6 +35,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   } catch (err) {
     const mapped = mapGeminiError(err);
+    console.error(`[PlantCare API] Error status=${mapped.status} code=${mapped.code}: ${mapped.message}`);
     res.status(mapped.status).json({
       success: false,
       error: {
