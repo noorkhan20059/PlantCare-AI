@@ -1,0 +1,578 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlantCare AI — Protect Your Plants with AI-Powered Disease Detection</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="727c87d84806fd89===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#166534',
+        'emerald': '#10B981',
+        'lime-accent': '#A3E635',
+        'soft-off-white': '#F8FAF7',
+        'dark-green': '#14291B',
+        'healthy': '#166534',
+        'healthy-container': '#DCFCE7',
+        'on-healthy-container': '#14532D',
+        'warning': '#B45309',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#166534',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCFCE7',
+        'light-on-primary-container': '#14532D',
+        'light-secondary': '#006C49',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1FAE5',
+        'light-on-secondary-container': '#064E3B',
+        'light-tertiary': '#3F6212',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#ECFCCB',
+        'light-on-tertiary-container': '#365314',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAF7',
+        'light-on-background': '#14291B',
+        'light-surface': '#F8FAF7',
+        'light-surface-dim': '#D8DBD8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F1',
+        'light-surface-container': '#ECEEEB',
+        'light-surface-container-high': '#E7E9E6',
+        'light-surface-container-highest': '#E1E3E0',
+        'light-on-surface': '#14291B',
+        'light-surface-variant': '#DBE5D9',
+        'light-on-surface-variant': '#404940',
+        'light-outline': '#707A6F',
+        'light-outline-variant': '#BFC9BD',
+        'light-inverse-surface': '#14291B',
+        'light-inverse-on-surface': '#F8FAF7',
+        'light-inverse-primary': '#8BD79B',
+        'dark-primary': '#8BD79B',
+        'dark-on-primary': '#003918',
+        'dark-primary-container': '#166534',
+        'dark-on-primary-container': '#DCFCE7',
+        'dark-secondary': '#4EDEA3',
+        'dark-on-secondary': '#003824',
+        'dark-secondary-container': '#005236',
+        'dark-on-secondary-container': '#D1FAE5',
+        'dark-tertiary': '#A3E635',
+        'dark-on-tertiary': '#1A2E05',
+        'dark-tertiary-container': '#365314',
+        'dark-on-tertiary-container': '#ECFCCB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0E1610',
+        'dark-on-background': '#E6ECE7',
+        'dark-surface': '#0E1610',
+        'dark-surface-dim': '#0A100C',
+        'dark-surface-bright': '#243027',
+        'dark-surface-container-lowest': '#080D09',
+        'dark-surface-container-low': '#142017',
+        'dark-surface-container': '#19261C',
+        'dark-surface-container-high': '#223025',
+        'dark-surface-container-highest': '#2C3B2F',
+        'dark-on-surface': '#E6ECE7',
+        'dark-surface-variant': '#334236',
+        'dark-on-surface-variant': '#BFC9BD',
+        'dark-outline': '#899388',
+        'dark-outline-variant': '#3A483D',
+        'dark-inverse-surface': '#E6ECE7',
+        'dark-inverse-on-surface': '#14291B',
+        'dark-inverse-primary': '#166534',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes scanBeam {
+      0%, 100% { transform: translateY(0%); opacity: 0.75; }
+      50% { transform: translateY(180px); opacity: 0.35; }
+    }
+    .ai-scan-beam { animation: scanBeam 3.6s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .ai-scan-beam { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-lime-accent/40 selection:text-light-on-background">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Shared App Header -->
+    <header class="sticky top-0 z-40 bg-light-surface/90 backdrop-blur-md border-b border-light-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <a href="Home.html" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">eco</span>
+          </div>
+          <span class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">PlantCare AI</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="Home.html" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1" aria-current="page">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="../detection/DiseaseDetection.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">
+            <span data-design-text-token="label-lg">Disease Detection</span>
+          </a>
+          <a href="#plant-library" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">
+            <span data-design-text-token="label-lg">Plant Library</span>
+          </a>
+          <a href="#history" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">
+            <span data-design-text-token="label-lg">History</span>
+          </a>
+          <a href="#about" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">
+            <span data-design-text-token="label-lg">About</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-primary -->
+          <a href="../detection/DiseaseDetection.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Get Started</span>
+          </a>
+
+          <button id="mobileMenuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-low text-light-on-surface border border-light-outline-variant">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav Drawer -->
+      <div id="mobileMenu" hidden class="md:hidden border-t border-light-outline-variant/60 bg-light-surface-bright px-gutter-md py-gutter-md">
+        <nav aria-label="Mobile navigation" class="flex flex-col gap-gutter-sm">
+          <a href="Home.html" class="px-gutter-md py-2 rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="../detection/DiseaseDetection.html" class="px-gutter-md py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span data-design-text-token="label-lg">Disease Detection</span>
+          </a>
+          <a href="#plant-library" class="px-gutter-md py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span data-design-text-token="label-lg">Plant Library</span>
+          </a>
+          <a href="#history" class="px-gutter-md py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span data-design-text-token="label-lg">History</span>
+          </a>
+          <a href="#about" class="px-gutter-md py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span data-design-text-token="label-lg">About</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero Section -->
+      <section class="relative overflow-hidden py-section md:py-16">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+            <div class="inline-flex items-center gap-gutter-sm self-start px-3 py-1.5 rounded-full bg-light-primary-container/80 border border-light-primary/20">
+              <span class="w-2 h-2 rounded-full bg-emerald" aria-hidden="true"></span>
+              <span class="font-label text-label-md text-light-on-primary-container" data-design-text-token="label-md">AI Botanical Vision Diagnostics</span>
+            </div>
+
+            <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-background text-balance">
+              <span data-design-text-token="display-lg">Protect Your Plants with AI-Powered Disease Detection</span>
+            </h1>
+
+            <p class="text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+              <span data-design-text-token="body-lg">Upload a picture of your plant and let artificial intelligence identify potential diseases, understand symptoms, and discover the right treatment.</span>
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+              <!-- COMPONENT: button-with-icon -->
+              <a href="../detection/DiseaseDetection.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">center_focus_strong</span>
+                <span data-design-text-token="label-lg">Detect Disease</span>
+              </a>
+
+              <!-- COMPONENT: button-secondary -->
+              <a href="#plant-library" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-md bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+                <span data-design-text-token="label-lg">Explore Plant Library</span>
+              </a>
+            </div>
+
+            <!-- Trust & Transparency Bar -->
+            <div class="flex flex-wrap items-center gap-gutter-lg pt-gutter-sm text-light-on-surface-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">verified_user</span>
+                <span class="text-body-sm" data-design-text-token="body-sm">Client-side image preprocessing</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">translate</span>
+                <span class="text-body-sm" data-design-text-token="body-sm">English &amp; Urdu assistant</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">science</span>
+                <span class="text-body-sm" data-design-text-token="body-sm">Transparent uncertainty cues</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero 3D-Style Plant Illustration with Glowing AI Scanning Elements -->
+          <div class="lg:col-span-5">
+            <div class="relative rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/70 p-gutter-sm shadow-lg overflow-hidden">
+              <div class="relative rounded-lg overflow-hidden bg-light-surface-container-low">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXzRdaccHBEdjxNjqiT6vG_ZMTDEkNGP7q1dl6RRE3C8mkO3eUE6qWfaJABkvpj2Btk4JHwKdEjylxIpO6ok__rV41wp9G3SFBgsDlIgpNy5uZxEO0sfhMQqGwf_mDEPBW8v-0xgBLQIG3W-ueCErFh11XR3_9_Dq7BMb_QDzKrVBZN29-8cf39v2PfDPVnnmAn8-LdC7jRSSBU1dXH7YuLIqictTJlZ7zZWqPPNPHkEoXb-by4XIefAE" alt="3D-style healthy plant illustration with glowing AI leaf scanning grid" class="w-full h-80 md:h-96 object-cover" data-stitch-original-src="4c2b0f6ed201a9ee===../../images/hero_plant_scan.jpg">
+                <!-- Glowing AI Scan Line -->
+                <div class="ai-scan-beam pointer-events-none absolute inset-x-4 top-6 h-0.5 bg-lime-accent shadow-[0_0_16px_4px_rgba(163,230,53,0.75)] rounded-full"></div>
+
+                <!-- Glassmorphic Top-Left Scan Status -->
+                <div class="absolute top-gutter-md left-gutter-md px-3 py-1.5 rounded-full bg-light-surface-bright/85 backdrop-blur-md border border-light-outline-variant/60 flex items-center gap-gutter-xs shadow-sm">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary" aria-hidden="true">radar</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">LEAF_SCAN: ACTIVE</span>
+                </div>
+
+                <!-- Glassmorphic Bottom Diagnostic Readout -->
+                <div class="absolute bottom-gutter-md inset-x-gutter-md p-gutter-md rounded-lg bg-light-surface-bright/90 backdrop-blur-md border border-light-outline-variant/70 flex items-center justify-between gap-gutter-md shadow-sm">
+                  <div class="flex items-center gap-gutter-sm">
+                    <div class="w-9 h-9 rounded-md bg-healthy-container text-on-healthy-container flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">spa</span>
+                    </div>
+                    <div>
+                      <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Foliage Health Check</p>
+                      <p class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">No chlorosis or fungal lesions detected</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-healthy-container text-on-healthy-container font-label text-label-md shrink-0" data-design-text-token="label-md">Healthy</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feature Cards Section -->
+      <section class="py-section bg-light-surface-container-low/60 border-y border-light-outline-variant/50">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-lg text-light-on-background" data-design-text-token="headline-lg">Built for Accurate Field &amp; Garden Diagnostics</h2>
+              <p class="text-body-md text-light-on-surface-variant max-w-prose" data-design-text-token="body-md">
+                From instant leaf preprocessing to evidence-backed care plans, every step prioritizes clarity and plant safety.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+            <!-- Feature 1 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm">
+              <header class="flex items-start gap-gutter-md">
+                <div class="w-11 h-11 rounded-md bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bolt</span>
+                </div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface pt-1" data-design-text-token="headline-sm">Instant Disease Detection</h3>
+              </header>
+              <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Drag, drop, or capture a leaf photo directly from your phone camera for rapid symptom screening.
+              </p>
+            </article>
+
+            <!-- Feature 2 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm">
+              <header class="flex items-start gap-gutter-md">
+                <div class="w-11 h-11 rounded-md bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">biotech</span>
+                </div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface pt-1" data-design-text-token="headline-sm">AI-Powered Analysis</h3>
+              </header>
+              <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Evaluates spots, lesions, and discoloration while transparently flagging unclear or non-plant images.
+              </p>
+            </article>
+
+            <!-- Feature 3 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm">
+              <header class="flex items-start gap-gutter-md">
+                <div class="w-11 h-11 rounded-md bg-light-tertiary-container text-light-on-tertiary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">healing</span>
+                </div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface pt-1" data-design-text-token="headline-sm">Treatment Recommendations</h3>
+              </header>
+              <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Receive immediate pruning steps, safe fungicide guidance, and natural remedies tailored to the condition.
+              </p>
+            </article>
+
+            <!-- Feature 4 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm">
+              <header class="flex items-start gap-gutter-md">
+                <div class="w-11 h-11 rounded-md bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">monitoring</span>
+                </div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface pt-1" data-design-text-token="headline-sm">Plant Health Monitoring</h3>
+              </header>
+              <p class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Track past scans locally in your browser to monitor recovery and spot recurring crop patterns.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Common Diseases Preview Strip -->
+      <section id="plant-library" class="py-section">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-xl">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-lg text-light-on-background" data-design-text-token="headline-lg">Common Conditions We Screen</h2>
+              <p class="text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Explore reference symptoms across fungal, bacterial, viral, and nutritional categories.
+              </p>
+            </div>
+            <a href="../detection/DiseaseDetection.html" class="font-label text-label-lg text-light-primary hover:underline inline-flex items-center gap-gutter-xs shrink-0">
+              <span data-design-text-token="label-lg">Start a live scan</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <a href="../detection/DiseaseDetection.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full group flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm hover:border-light-primary transition-colors duration-state-change">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md" data-design-text-token="label-md">Fungal Disease</span>
+                  <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+                </div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Early Blight</h3>
+                <p class="text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                  Concentric brown target-spot lesions on older tomato and potato foliage with yellowing halos.
+                </p>
+              </div>
+            </a>
+
+            <a href="../detection/DiseaseDetection.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full group flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm hover:border-light-primary transition-colors duration-state-change">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md" data-design-text-token="label-md">Fungal Disease</span>
+                  <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+                </div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Powdery Mildew</h3>
+                <p class="text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                  Distinctive white dusty patches across upper leaf surfaces, common in warm dry days and cool nights.
+                </p>
+              </div>
+            </a>
+
+            <a href="../detection/DiseaseDetection.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full group flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm hover:border-light-primary transition-colors duration-state-change">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md" data-design-text-token="label-md">Non-Infectious</span>
+                  <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+                </div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">Nitrogen Deficiency</h3>
+                <p class="text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                  Uniform pale-green to yellow chlorosis starting on older lower leaves without infectious lesions.
+                </p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer id="about" class="bg-light-surface-container-low border-t border-light-outline-variant/60 py-gutter-xl">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs max-w-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">eco</span>
+            <span class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">PlantCare AI</span>
+          </div>
+          <p class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+            AI predictions assist agricultural scouting and are not a substitute for confirmed laboratory plant pathology.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg text-body-sm text-light-on-surface-variant">
+          <a href="Home.html" class="hover:text-light-primary" data-design-text-token="body-sm">Home</a>
+          <a href="../detection/DiseaseDetection.html" class="hover:text-light-primary" data-design-text-token="body-sm">Disease Detection</a>
+          <a href="#plant-library" class="hover:text-light-primary" data-design-text-token="body-sm">Plant Library</a>
+          <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">v1.0 • Local Storage Ready</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Floating PlantCare Assistant Trigger & Drawer -->
+    <div class="fixed bottom-gutter-lg right-gutter-lg z-50 flex flex-col items-end gap-gutter-sm">
+      <div id="chatbotDrawer" hidden class="w-80 sm:w-96 rounded-xl bg-light-surface-bright border border-light-outline-variant shadow-xl overflow-hidden flex flex-col">
+        <div class="px-gutter-md py-3 bg-light-primary text-light-on-primary flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span>
+            <div>
+              <p class="font-label text-label-lg" data-design-text-token="label-lg">PlantCare Assistant</p>
+              <p class="text-label-sm opacity-90" data-design-text-token="label-sm">English &amp; Urdu Plant Expert</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <button id="langToggle" type="button" class="px-2 py-0.5 rounded bg-light-on-primary/15 text-light-on-primary font-label text-label-sm hover:bg-light-on-primary/25">
+              EN / اردو
+            </button>
+            <button id="closeChatBtn" type="button" aria-label="Close assistant" class="p-1 rounded-full hover:bg-light-on-primary/15">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+        <div id="chatMessages" class="p-gutter-md h-64 overflow-y-auto flex flex-col gap-gutter-sm bg-light-surface">
+          <div class="p-gutter-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 text-body-sm text-light-on-surface self-start max-w-[85%]">
+            <span data-design-text-token="body-sm">Hello! Ask me about plant diseases, watering schedules, soil care, or safe treatments in English or Urdu.</span>
+          </div>
+        </div>
+        <form id="chatForm" class="p-gutter-sm border-t border-light-outline-variant/60 bg-light-surface-bright flex items-center gap-gutter-xs">
+          <input id="chatInput" type="text" placeholder="Ask about leaf spots, watering..." class="flex-1 rounded-md border border-light-outline-variant bg-light-surface-container-low px-3 py-2 text-body-sm text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <button type="submit" aria-label="Send message" class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center hover:bg-light-on-primary-container shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+          </button>
+        </form>
+      </div>
+
+      <button id="openChatBtn" type="button" aria-label="Open PlantCare Assistant" class="inline-flex items-center gap-gutter-sm px-gutter-md py-3 rounded-full bg-light-primary text-light-on-primary shadow-lg hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald transition-colors duration-state-change">
+        <span class="w-2.5 h-2.5 rounded-full bg-lime-accent" aria-hidden="true"></span>
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>
+        <span class="font-label text-label-lg hidden sm:inline" data-design-text-token="label-lg">PlantCare Assistant</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('mobileMenuToggle');
+      var mobileMenu = document.getElementById('mobileMenu');
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', function () {
+          var isHidden = mobileMenu.hasAttribute('hidden');
+          if (isHidden) {
+            mobileMenu.removeAttribute('hidden');
+            menuBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            mobileMenu.setAttribute('hidden', '');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      var openChatBtn = document.getElementById('openChatBtn');
+      var closeChatBtn = document.getElementById('closeChatBtn');
+      var drawer = document.getElementById('chatbotDrawer');
+      var chatForm = document.getElementById('chatForm');
+      var chatInput = document.getElementById('chatInput');
+      var chatMessages = document.getElementById('chatMessages');
+      var langToggle = document.getElementById('langToggle');
+      var isUrdu = false;
+
+      if (openChatBtn && drawer) {
+        openChatBtn.addEventListener('click', function () {
+          if (drawer.hasAttribute('hidden')) drawer.removeAttribute('hidden');
+          else drawer.setAttribute('hidden', '');
+        });
+      }
+      if (closeChatBtn && drawer) {
+        closeChatBtn.addEventListener('click', function () {
+          drawer.setAttribute('hidden', '');
+        });
+      }
+      if (langToggle && chatInput) {
+        langToggle.addEventListener('click', function () {
+          isUrdu = !isUrdu;
+          chatInput.placeholder = isUrdu ? 'پودوں کی بیماری یا دیکھ بھال کے بارے میں پوچھیں...' : 'Ask about leaf spots, watering...';
+        });
+      }
+      if (chatForm && chatInput && chatMessages) {
+        chatForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var text = chatInput.value.trim();
+          if (!text) return;
+          var userBubble = document.createElement('div');
+          userBubble.className = 'p-gutter-sm rounded-lg bg-light-primary text-light-on-primary text-body-sm self-end max-w-[85%]';
+          userBubble.textContent = text;
+          chatMessages.appendChild(userBubble);
+          chatInput.value = '';
+
+          var replyBubble = document.createElement('div');
+          replyBubble.className = 'p-gutter-sm rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 text-body-sm text-light-on-surface self-start max-w-[85%]';
+          replyBubble.textContent = isUrdu
+            ? 'بہتر تشخیص کے لیے متاثرہ پتے کی صاف تصویر Disease Detection صفحے پر اپ لوڈ کریں۔ پانی ہمیشہ پودے کی جڑ کے قریب دیں۔'
+            : 'For a visual check, upload a clear leaf photo on the Disease Detection page. In general, water at the soil base in the morning to keep foliage dry.';
+          chatMessages.appendChild(replyBubble);
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

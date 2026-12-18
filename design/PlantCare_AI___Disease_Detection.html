@@ -1,0 +1,618 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlantCare AI — Disease Detection</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="727c87d84806fd89===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#166534',
+        'emerald': '#10B981',
+        'lime-accent': '#A3E635',
+        'soft-off-white': '#F8FAF7',
+        'dark-green': '#14291B',
+        'healthy': '#166534',
+        'healthy-container': '#DCFCE7',
+        'on-healthy-container': '#14532D',
+        'warning': '#B45309',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#166534',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCFCE7',
+        'light-on-primary-container': '#14532D',
+        'light-secondary': '#006C49',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1FAE5',
+        'light-on-secondary-container': '#064E3B',
+        'light-tertiary': '#3F6212',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#ECFCCB',
+        'light-on-tertiary-container': '#365314',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAF7',
+        'light-on-background': '#14291B',
+        'light-surface': '#F8FAF7',
+        'light-surface-dim': '#D8DBD8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F1',
+        'light-surface-container': '#ECEEEB',
+        'light-surface-container-high': '#E7E9E6',
+        'light-surface-container-highest': '#E1E3E0',
+        'light-on-surface': '#14291B',
+        'light-surface-variant': '#DBE5D9',
+        'light-on-surface-variant': '#404940',
+        'light-outline': '#707A6F',
+        'light-outline-variant': '#BFC9BD',
+        'light-inverse-surface': '#14291B',
+        'light-inverse-on-surface': '#F8FAF7',
+        'light-inverse-primary': '#8BD79B',
+        'dark-primary': '#8BD79B',
+        'dark-on-primary': '#003918',
+        'dark-primary-container': '#166534',
+        'dark-on-primary-container': '#DCFCE7',
+        'dark-secondary': '#4EDEA3',
+        'dark-on-secondary': '#003824',
+        'dark-secondary-container': '#005236',
+        'dark-on-secondary-container': '#D1FAE5',
+        'dark-tertiary': '#A3E635',
+        'dark-on-tertiary': '#1A2E05',
+        'dark-tertiary-container': '#365314',
+        'dark-on-tertiary-container': '#ECFCCB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0E1610',
+        'dark-on-background': '#E6ECE7',
+        'dark-surface': '#0E1610',
+        'dark-surface-dim': '#0A100C',
+        'dark-surface-bright': '#243027',
+        'dark-surface-container-lowest': '#080D09',
+        'dark-surface-container-low': '#142017',
+        'dark-surface-container': '#19261C',
+        'dark-surface-container-high': '#223025',
+        'dark-surface-container-highest': '#2C3B2F',
+        'dark-on-surface': '#E6ECE7',
+        'dark-surface-variant': '#334236',
+        'dark-on-surface-variant': '#BFC9BD',
+        'dark-outline': '#899388',
+        'dark-outline-variant': '#3A483D',
+        'dark-inverse-surface': '#E6ECE7',
+        'dark-inverse-on-surface': '#14291B',
+        'dark-inverse-primary': '#166534',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-lime-accent/40 selection:text-light-on-background">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Shared App Header (Shell Parity with Home) -->
+    <header class="sticky top-0 z-40 bg-light-surface/90 backdrop-blur-md border-b border-light-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <a href="../home/Home.html" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">eco</span>
+          </div>
+          <span class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">PlantCare AI</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../home/Home.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="DiseaseDetection.html" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1" aria-current="page">
+            <span data-design-text-token="label-lg">Disease Detection</span>
+          </a>
+          <a href="../home/Home.html#plant-library" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">
+            <span data-design-text-token="label-lg">Plant Library</span>
+          </a>
+          <a href="#recent-scans" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">
+            <span data-design-text-token="label-lg">History</span>
+          </a>
+          <a href="../home/Home.html#about" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change py-1">
+            <span data-design-text-token="label-lg">About</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-primary -->
+          <a href="#upload-panel" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Get Started</span>
+          </a>
+
+          <button id="mobileMenuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-low text-light-on-surface border border-light-outline-variant">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav Drawer -->
+      <div id="mobileMenu" hidden class="md:hidden border-t border-light-outline-variant/60 bg-light-surface-bright px-gutter-md py-gutter-md">
+        <nav aria-label="Mobile navigation" class="flex flex-col gap-gutter-sm">
+          <a href="../home/Home.html" class="px-gutter-md py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="DiseaseDetection.html" class="px-gutter-md py-2 rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span data-design-text-token="label-lg">Disease Detection</span>
+          </a>
+          <a href="../home/Home.html#plant-library" class="px-gutter-md py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span data-design-text-token="label-lg">Plant Library</span>
+          </a>
+          <a href="#recent-scans" class="px-gutter-md py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span data-design-text-token="label-lg">History</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 py-gutter-xl">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
+
+        <!-- Page Header -->
+        <section class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-display-md-mobile md:text-display-md text-light-on-background" data-design-text-token="display-md">
+              AI Plant Disease Detection
+            </h1>
+            <p class="text-body-md text-light-on-surface-variant max-w-prose" data-design-text-token="body-md">
+              Upload a clear leaf photo (JPG, JPEG, PNG, or WEBP) to inspect visible symptoms, predicted conditions, and treatment guidance.
+            </p>
+          </div>
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <span class="px-3 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">
+              MAX 10 MB • AUTO-RESIZE
+            </span>
+          </div>
+        </section>
+
+        <!-- Main Workspace Grid: Upload Left (5 cols) + Results Right (7 cols) -->
+        <section id="upload-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left Column: Image Upload & Controls -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+            <div class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">1. Upload Plant Image</h2>
+                <button id="clearImageBtn" type="button" class="inline-flex items-center gap-gutter-xs px-2.5 py-1 rounded-md text-label-md text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete_outline</span>
+                  <span data-design-text-token="label-md">Clear Image</span>
+                </button>
+              </div>
+
+              <!-- Drag & Drop / Preview Area -->
+              <div id="dropZone" class="relative rounded-lg border-2 border-dashed border-light-outline-variant bg-light-surface-container-low/70 p-gutter-md flex flex-col items-center justify-center gap-gutter-sm text-center transition-colors">
+                <img id="previewImage" src="https://lh3.googleusercontent.com/aida/ALJJyrAO-NtzoCNTsdyKsBr--FIDdfoVQ5VkUi2yiaBYJjauu1YkCGix00vxDvOmpYWad_i0To8kskwhKlsTTNTZMGoWCQ5qoeII7djfZPNjqBLgqUB73bLwKdQMEidAKPi6oHf1s9RYSXjSXcILFI5r01Q4g7tPZlbbKO-Q8mDfMzaJcR2m2c39pgJbxBXOrGvbkLsp0ceXjjCEJC3uzqZ5H75yZn_f0HJy0URYaoCBX1E3VP-T_fT1vM8USg1oKljV9Q" alt="Selected plant leaf preview for AI disease analysis" class="w-full h-64 object-cover rounded-md border border-light-outline-variant/50" data-stitch-original-src="9c77d556baa57608===../../images/sample_tomato_blight.jpg">
+                <div id="emptyDropState" hidden class="py-10 flex flex-col items-center gap-gutter-sm">
+                  <div class="w-12 h-12 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">add_photo_alternate</span>
+                  </div>
+                  <p class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Drag and drop a leaf photo here</p>
+                  <p class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Supports JPG, JPEG, PNG, WEBP up to 10 MB</p>
+                </div>
+              </div>
+
+              <!-- Upload / Preprocessing Progress -->
+              <div id="progressBarWrap" class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between text-label-md text-light-on-surface-variant">
+                  <span id="progressLabel" data-design-text-token="label-md">Preprocessed &amp; ready (1024px)</span>
+                  <span id="progressPercent" class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">100%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+                  <div id="progressFill" class="h-full bg-emerald rounded-full w-full transition-all"></div>
+                </div>
+              </div>
+
+              <!-- Upload & Camera Buttons -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                <label class="cursor-pointer inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 rounded-md bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+                  <span data-design-text-token="label-lg">Choose File</span>
+                  <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only">
+                </label>
+
+                <label class="cursor-pointer inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 rounded-md bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
+                  <span data-design-text-token="label-lg">Use Camera</span>
+                  <input id="cameraInput" type="file" accept="image/*" capture="environment" class="sr-only">
+                </label>
+              </div>
+
+              <!-- Primary Analyze Action -->
+              <button id="analyzeBtn" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">center_focus_strong</span>
+                <span data-design-text-token="label-lg">Analyze Plant</span>
+              </button>
+
+              <!-- Quick Sample Switcher -->
+              <div class="pt-gutter-sm border-t border-light-outline-variant/50 flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Test with reference samples:</span>
+                <div class="flex flex-wrap gap-gutter-xs">
+                  <button type="button" data-sample="blight" class="sample-btn px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md hover:bg-light-secondary-container">
+                    Tomato Leaf (Symptomatic)
+                  </button>
+                  <button type="button" data-sample="healthy" class="sample-btn px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-md hover:bg-light-surface-container-high">
+                    Healthy Foliage
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Transparency Notice (Alert Info Component) -->
+            <div role="alert" data-component-id="alert-info" data-component-type="alert" data-component-variant="info" class="flex items-start gap-gutter-md p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant text-light-on-surface">
+              <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">info</span>
+              <p class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                AI Prediction Notice: Visual analysis identifies probable patterns and is not a confirmed laboratory diagnosis. Unclear or non-plant photos will prompt for a clearer image.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Column: Structured Disease Detection Results -->
+          <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+            <!-- Validation Warning (Hidden by default, shown on invalid/unclear image) -->
+            <div id="validationAlert" hidden role="alert" data-component-id="alert-warning" data-component-type="alert" data-component-variant="warning" class="flex items-start gap-gutter-md p-gutter-md rounded-lg bg-warning-container border border-warning/30 text-on-warning-container">
+              <span class="material-symbols-outlined text-[20px] text-warning shrink-0 mt-0.5" aria-hidden="true">warning</span>
+              <p id="validationText" class="text-body-md text-on-warning-container" data-design-text-token="body-md">
+                Please upload a valid JPG, JPEG, PNG, or WEBP leaf image under 10 MB.
+              </p>
+            </div>
+
+            <!-- Results Dashboard Card -->
+            <section id="resultsDashboard" class="p-gutter-lg rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/70 shadow-sm flex flex-col gap-gutter-lg">
+
+              <!-- Top Summary Header: Plant Info + Disease Status -->
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant/50">
+                <div class="flex items-start gap-gutter-md">
+                  <img id="resultThumb" src="https://lh3.googleusercontent.com/aida/ALJJyrAO-NtzoCNTsdyKsBr--FIDdfoVQ5VkUi2yiaBYJjauu1YkCGix00vxDvOmpYWad_i0To8kskwhKlsTTNTZMGoWCQ5qoeII7djfZPNjqBLgqUB73bLwKdQMEidAKPi6oHf1s9RYSXjSXcILFI5r01Q4g7tPZlbbKO-Q8mDfMzaJcR2m2c39pgJbxBXOrGvbkLsp0ceXjjCEJC3uzqZ5H75yZn_f0HJy0URYaoCBX1E3VP-T_fT1vM8USg1oKljV9Q" alt="Analyzed plant specimen" class="w-16 h-16 rounded-lg object-cover border border-light-outline-variant/60 shrink-0" data-stitch-original-src="9c77d556baa57608===../../images/sample_tomato_blight.jpg">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <div class="flex flex-wrap items-center gap-gutter-sm">
+                      <h2 id="resDiseaseName" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">
+                        Early Blight
+                      </h2>
+                      <span id="resStatusBadge" data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-3 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">
+                        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">warning</span>
+                        <span id="resStatusText" data-design-text-token="label-md">Moderate Severity</span>
+                      </span>
+                    </div>
+                    <p id="resPlantMeta" class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                      Plant: <strong class="text-light-on-surface">Tomato</strong> (Solanum lycopersicum) • Solanaceae
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex flex-col sm:items-end gap-gutter-xs shrink-0">
+                  <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Model Estimate</span>
+                  <span id="resConfidence" class="font-mono text-headline-sm text-light-primary tabular-nums" data-design-text-token="headline-sm">88%</span>
+                  <span class="text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Non-calibrated AI score</span>
+                </div>
+              </div>
+
+              <!-- Key Classification Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                <div class="p-gutter-md rounded-lg bg-light-surface-container-low">
+                  <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Disease Category</p>
+                  <p id="resCategory" class="font-headline text-headline-sm text-light-on-surface mt-1" data-design-text-token="headline-sm">Fungal Disease</p>
+                </div>
+                <div class="p-gutter-md rounded-lg bg-light-surface-container-low">
+                  <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Disease Status</p>
+                  <p id="resActionStatus" class="font-headline text-headline-sm text-light-on-surface mt-1" data-design-text-token="headline-sm">Early Intervention</p>
+                </div>
+                <div class="p-gutter-md rounded-lg bg-light-surface-container-low">
+                  <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Pathogen Agent</p>
+                  <p id="resPathogen" class="font-mono text-body-md text-light-on-surface mt-1" data-design-text-token="body-md">Alternaria solani</p>
+                </div>
+              </div>
+
+              <!-- Visible Symptoms & Disease Description -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+                <div class="flex flex-col gap-gutter-sm">
+                  <h3 class="font-headline text-headline-sm text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="headline-sm">
+                    <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">visibility</span>
+                    <span>Observed Symptoms</span>
+                  </h3>
+                  <ul id="resSymptoms" class="flex flex-col gap-gutter-xs text-body-md text-light-on-surface-variant list-disc pl-5">
+                    <li>Concentric dark-brown &#34;target&#34; lesions on lower, older leaves.</li>
+                    <li>Mild yellow chlorotic halo surrounding necrotic spots.</li>
+                    <li>Localized tissue drying near leaf margins.</li>
+                  </ul>
+                </div>
+
+                <div class="flex flex-col gap-gutter-sm">
+                  <h3 class="font-headline text-headline-sm text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="headline-sm">
+                    <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">description</span>
+                    <span>Disease Description</span>
+                  </h3>
+                  <p id="resDescription" class="text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Early Blight is a common fungal infection caused by Alternaria solani. Spores overwinter in soil debris and spread upward via water splash during warm, humid weather.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Treatment Recommendations & Prevention Tips -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg pt-gutter-md border-t border-light-outline-variant/50">
+                <div class="p-gutter-md rounded-lg bg-light-primary-container/40 border border-light-primary/20 flex flex-col gap-gutter-sm">
+                  <h3 class="font-headline text-headline-sm text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="headline-sm">
+                    <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">medical_services</span>
+                    <span>Treatment Recommendations</span>
+                  </h3>
+                  <ul id="resTreatment" class="flex flex-col gap-gutter-xs text-body-sm text-light-on-surface list-disc pl-5">
+                    <li><strong>Immediate:</strong> Prune and dispose of heavily spotted lower leaves; sanitize shears between cuts.</li>
+                    <li><strong>Safe Fungicide:</strong> Apply copper-based or chlorothalonil fungicide following label intervals.</li>
+                    <li><strong>Natural Option:</strong> Use cold-pressed neem oil spray in early morning or late evening.</li>
+                  </ul>
+                </div>
+
+                <div class="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant/60 flex flex-col gap-gutter-sm">
+                  <h3 class="font-headline text-headline-sm text-light-on-surface flex items-center gap-gutter-xs" data-design-text-token="headline-sm">
+                    <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">shield</span>
+                    <span>Prevention Tips</span>
+                  </h3>
+                  <ul id="resPrevention" class="flex flex-col gap-gutter-xs text-body-sm text-light-on-surface-variant list-disc pl-5">
+                    <li>Water at the soil base in the morning; avoid wetting foliage.</li>
+                    <li>Apply organic mulch to prevent soil-borne spore splash.</li>
+                    <li>Maintain 24–36 inch spacing for strong airflow and full sun.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Footer Actions -->
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant/50">
+                <span id="saveStatus" class="inline-flex items-center gap-gutter-xs text-body-sm text-light-primary font-label" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark_added</span>
+                  <span>Saved to Local History</span>
+                </span>
+                <button id="analyzeAnotherBtn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-primary-container transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+                  <span data-design-text-token="label-lg">Analyze Another Plant</span>
+                </button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Recent Local Detections Strip -->
+        <section id="recent-scans" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-light-on-background" data-design-text-token="headline-md">Recent Local Scans</h2>
+            <button id="clearHistoryBtn" type="button" class="font-label text-label-md text-light-on-surface-variant hover:text-light-error transition-colors">
+              Clear History
+            </button>
+          </div>
+          <div id="historyGrid" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <article class="p-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/60 flex items-center justify-between gap-gutter-md">
+              <div>
+                <p class="font-label text-label-lg text-light-on-surface">Tomato — Early Blight</p>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Dec 17, 2026 • 88%</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Moderate</span>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="bg-light-surface-container-low border-t border-light-outline-variant/60 py-gutter-xl">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs max-w-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">eco</span>
+            <span class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">PlantCare AI</span>
+          </div>
+          <p class="text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+            AI predictions assist agricultural scouting and are not a substitute for confirmed laboratory plant pathology.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-lg text-body-sm text-light-on-surface-variant">
+          <a href="../home/Home.html" class="hover:text-light-primary" data-design-text-token="body-sm">Home</a>
+          <a href="DiseaseDetection.html" class="hover:text-light-primary" data-design-text-token="body-sm">Disease Detection</a>
+          <a href="../home/Home.html#plant-library" class="hover:text-light-primary" data-design-text-token="body-sm">Plant Library</a>
+          <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">v1.0 • Local Storage Ready</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script data-stitch-original-script="9c77d556baa57608===../../images/sample_tomato_blight.jpg|||6859360b994093fc===../../images/sample_healthy_leaf.jpg">
+    (function () {
+      var menuBtn = document.getElementById('mobileMenuToggle');
+      var mobileMenu = document.getElementById('mobileMenu');
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', function () {
+          var isHidden = mobileMenu.hasAttribute('hidden');
+          if (isHidden) {
+            mobileMenu.removeAttribute('hidden');
+            menuBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            mobileMenu.setAttribute('hidden', '');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      var previewImage = document.getElementById('previewImage');
+      var emptyDropState = document.getElementById('emptyDropState');
+      var resultThumb = document.getElementById('resultThumb');
+      var clearBtn = document.getElementById('clearImageBtn');
+      var analyzeAnotherBtn = document.getElementById('analyzeAnotherBtn');
+      var fileInput = document.getElementById('fileInput');
+      var cameraInput = document.getElementById('cameraInput');
+      var validationAlert = document.getElementById('validationAlert');
+      var validationText = document.getElementById('validationText');
+      var resultsDashboard = document.getElementById('resultsDashboard');
+
+      var SAMPLES = {
+        blight: {
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrAO-NtzoCNTsdyKsBr--FIDdfoVQ5VkUi2yiaBYJjauu1YkCGix00vxDvOmpYWad_i0To8kskwhKlsTTNTZMGoWCQ5qoeII7djfZPNjqBLgqUB73bLwKdQMEidAKPi6oHf1s9RYSXjSXcILFI5r01Q4g7tPZlbbKO-Q8mDfMzaJcR2m2c39pgJbxBXOrGvbkLsp0ceXjjCEJC3uzqZ5H75yZn_f0HJy0URYaoCBX1E3VP-T_fT1vM8USg1oKljV9Q',
+          disease: 'Early Blight',
+          status: 'Moderate Severity',
+          badgeClass: 'bg-warning-container text-on-warning-container',
+          plant: 'Plant: Tomato (Solanum lycopersicum) • Solanaceae',
+          confidence: '88%',
+          category: 'Fungal Disease',
+          actionStatus: 'Early Intervention',
+          pathogen: 'Alternaria solani'
+        },
+        healthy: {
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrDhfSMAuYE9bAXPqPmZW5b4kRES6hAIGKlGcbMGjLXqnRk_eMfkYA4R9puW-MSF4vxffsO49gv67T9SEBV7akP1tBSTH4qMP2neSQ2jU14qPjIamvPPkDqS3tofKXdjHNhWzsqgdGtbG_h3tlUnsLgMI-SbhKBmbz3jxuthTvpOhLTUxTlnEt-Cb1yTa_QE3R9FqbrD6AsEPVneJrR_k5ZIHfzNaFDliZrkmT4bs6r34CH7SNPndoY0upLDvG5B',
+          disease: 'Healthy Foliage',
+          status: 'Healthy Plant',
+          badgeClass: 'bg-healthy-container text-on-healthy-container',
+          plant: 'Plant: Sweet Basil / Foliage • Lamiaceae',
+          confidence: '94%',
+          category: 'Healthy Specimen',
+          actionStatus: 'Routine Care',
+          pathogen: 'None detected'
+        }
+      };
+
+      function applySample(key) {
+        var s = SAMPLES[key];
+        if (!s) return;
+        validationAlert.setAttribute('hidden', '');
+        resultsDashboard.removeAttribute('hidden');
+        previewImage.src = s.img;
+        previewImage.removeAttribute('hidden');
+        emptyDropState.setAttribute('hidden', '');
+        resultThumb.src = s.img;
+        document.getElementById('resDiseaseName').textContent = s.disease;
+        document.getElementById('resStatusText').textContent = s.status;
+        document.getElementById('resStatusBadge').className = 'inline-flex items-center gap-gutter-xs px-3 py-0.5 rounded-full font-label text-label-md ' + s.badgeClass;
+        document.getElementById('resPlantMeta').textContent = s.plant;
+        document.getElementById('resConfidence').textContent = s.confidence;
+        document.getElementById('resCategory').textContent = s.category;
+        document.getElementById('resActionStatus').textContent = s.actionStatus;
+        document.getElementById('resPathogen').textContent = s.pathogen;
+      }
+
+      document.querySelectorAll('.sample-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applySample(btn.getAttribute('data-sample'));
+        });
+      });
+
+      function resetUpload() {
+        previewImage.setAttribute('hidden', '');
+        emptyDropState.removeAttribute('hidden');
+        validationAlert.setAttribute('hidden', '');
+      }
+
+      if (clearBtn) clearBtn.addEventListener('click', resetUpload);
+      if (analyzeAnotherBtn) analyzeAnotherBtn.addEventListener('click', resetUpload);
+
+      function handleFile(file) {
+        if (!file) return;
+        var validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        if (validTypes.indexOf(file.type) === -1 || file.size > 10 * 1024 * 1024) {
+          validationText.textContent = 'Unsupported file. Please select a JPG, JPEG, PNG, or WEBP image under 10 MB.';
+          validationAlert.removeAttribute('hidden');
+          return;
+        }
+        validationAlert.setAttribute('hidden', '');
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          previewImage.src = ev.target.result;
+          previewImage.removeAttribute('hidden');
+          emptyDropState.setAttribute('hidden', '');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      if (fileInput) fileInput.addEventListener('change', function (e) { handleFile(e.target.files[0]); });
+      if (cameraInput) cameraInput.addEventListener('change', function (e) { handleFile(e.target.files[0]); });
+
+      try {
+        var saved = localStorage.getItem('plantcare_history');
+        if (!saved) {
+          localStorage.setItem('plantcare_history', JSON.stringify([
+            { plant: 'Tomato', disease: 'Early Blight', date: 'Dec 17, 2026', confidence: '88%' }
+          ]));
+        }
+      } catch (err) {
+        // Sandboxed iframe storage fallback
+      }
+    })();
+  </script>
+
+
+</body></html>

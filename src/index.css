@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest-green: #166534;
+  --color-emerald: #10B981;
+  --color-lime-accent: #A3E635;
+  --color-soft-off-white: #F8FAF7;
+  --color-dark-green: #14291B;
+  --color-healthy: #166534;
+  --color-healthy-container: #DCFCE7;
+  --color-on-healthy-container: #14532D;
+  --color-warning: #B45309;
+  --color-warning-container: #FEF3C7;
+  --color-on-warning-container: #78350F;
+
+  --color-light-primary: #166534;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #DCFCE7;
+  --color-light-on-primary-container: #14532D;
+  --color-light-secondary: #006C49;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #D1FAE5;
+  --color-light-on-secondary-container: #064E3B;
+  --color-light-tertiary: #3F6212;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #ECFCCB;
+  --color-light-on-tertiary-container: #365314;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+
+  --color-light-background: #F8FAF7;
+  --color-light-on-background: #14291B;
+  --color-light-surface: #F8FAF7;
+  --color-light-surface-dim: #D8DBD8;
+  --color-light-surface-bright: #FFFFFF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F2F4F1;
+  --color-light-surface-container: #ECEEEB;
+  --color-light-surface-container-high: #E7E9E6;
+  --color-light-surface-container-highest: #E1E3E0;
+  --color-light-on-surface: #14291B;
+  --color-light-surface-variant: #DBE5D9;
+  --color-light-on-surface-variant: #404940;
+  --color-light-outline: #707A6F;
+  --color-light-outline-variant: #BFC9BD;
+
+  --font-display: "Red Hat Display", sans-serif;
+  --font-headline: "Red Hat Display", sans-serif;
+  --font-body: "Commissioner", sans-serif;
+  --font-label: "Commissioner", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-light-background);
+    color: var(--color-light-on-background);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@keyframes scanBeam {
+  0%, 100% {
+    transform: translateY(0%);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translateY(210px);
+    opacity: 0.35;
+  }
+}
+
+.ai-scan-beam {
+  animation: scanBeam 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-scan-beam {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

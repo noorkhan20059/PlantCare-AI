@@ -1,0 +1,6 @@
+{
+  "name": "PlantCare AI",
+  "description": "Protect your plants with AI-powered disease detection, symptom inspection, treatment plans, and a bilingual English & Urdu plant care assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

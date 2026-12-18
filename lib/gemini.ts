@@ -1,0 +1,491 @@
+import { GoogleGenAI, Type } from '@google/genai';
+
+export const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+export const MAX_BASE64_LENGTH = 14 * 1024 * 1024; // ~10 MB binary
+
+export type GeminiErrorCode =
+  | 'MISSING_API_KEY'
+  | 'INVALID_IMAGE'
+  | 'PAYLOAD_TOO_LARGE'
+  | 'INVALID_API_KEY'
+  | 'API_PERMISSION_DENIED'
+  | 'MODEL_NOT_FOUND'
+  | 'RATE_LIMIT_EXCEEDED'
+  | 'AI_SERVICE_UNAVAILABLE'
+  | 'REQUEST_TIMEOUT'
+  | 'INVALID_AI_RESPONSE'
+  | 'INTERNAL_ERROR';
+
+export class GeminiServiceError extends Error {
+  status: number;
+  code: GeminiErrorCode;
+
+  constructor(status: number, code: GeminiErrorCode, message: string) {
+    super(message);
+    this.name = 'GeminiServiceError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export interface NormalizedDiagnosis {
+  isPlant: boolean;
+  isClear: boolean;
+  uncertainReason: string;
+  plantName: string;
+  plantCategory: string;
+  scientificName: string;
+  diseaseName: string;
+  severity: 'Healthy' | 'Mild' | 'Moderate' | 'Severe' | 'Uncertain';
+  severityLabel: string;
+  confidence: number;
+  diseaseCategory: string;
+  diseaseStatus: string;
+  pathogen: string;
+  description: string;
+  symptoms: Array<{ label: string; detail: string }>;
+  treatments: Array<{ label: string; detail: string }>;
+  preventions: Array<{ label: string; detail: string }>;
+}
+
+const DIAGNOSIS_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    isPlant: {
+      type: Type.BOOLEAN,
+      description: 'True if the image clearly shows plant foliage, stems, flowers, or crops. False for non-plant subjects.',
+    },
+    isClear: {
+      type: Type.BOOLEAN,
+      description: 'True if lighting and focus are sufficient to evaluate plant health. False if too blurry, dark, or distant.',
+    },
+    uncertainReason: {
+      type: Type.STRING,
+      description: 'If isPlant or isClear is false, or confidence is under 55, explain clearly why reliable identification failed and how to retake the photo.',
+    },
+    plantName: {
+      type: Type.STRING,
+      description: 'Common name of the plant (e.g., Tomato, Sweet Basil, Rose, Unknown Plant).',
+    },
+    plantCategory: {
+      type: Type.STRING,
+      description: 'Horticultural category (e.g., Vegetable Crop, Culinary Herb, Ornamental Shrub, Houseplant).',
+    },
+    scientificName: {
+      type: Type.STRING,
+      description: 'Botanical Latin binomial name (e.g., Solanum lycopersicum, Ocimum basilicum).',
+    },
+    diseaseName: {
+      type: Type.STRING,
+      description: 'Predicted condition name (e.g., Early Blight, Powdery Mildew, Healthy Foliage, Nitrogen Deficiency).',
+    },
+    severity: {
+      type: Type.STRING,
+      enum: ['Healthy', 'Mild', 'Moderate', 'Severe', 'Uncertain'],
+      description: 'Overall severity classification.',
+    },
+    severityLabel: {
+      type: Type.STRING,
+      description: 'Human-readable severity badge label (e.g., Moderate Severity, Healthy Plant, Mild Symptoms, Severe Infection, Uncertain Specimen).',
+    },
+    confidence: {
+      type: Type.INTEGER,
+      description: 'Subjective visual match confidence score from 0 to 100.',
+    },
+    diseaseCategory: {
+      type: Type.STRING,
+      description: 'Category such as Fungal Disease, Bacterial Disease, Viral Disease, Pest Damage, Non-Infectious, Healthy Specimen, or Unclear Specimen.',
+    },
+    diseaseStatus: {
+      type: Type.STRING,
+      description: 'Recommended action posture (e.g., Early Intervention, Routine Care, Urgent Isolation, Retake Photo).',
+    },
+    pathogen: {
+      type: Type.STRING,
+      description: 'Likely causal agent or organism (e.g., Alternaria solani, None detected, Abiotic / Nutrient).',
+    },
+    description: {
+      type: Type.STRING,
+      description: 'Concise 2-3 sentence scientific explanation of the condition, likely causes, and how it spreads, or confirmation of healthy foliage.',
+    },
+    symptoms: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          label: { type: Type.STRING, description: 'Short 1-3 word symptom aspect (e.g., Spots & Lesions, Yellowing, Leaf Damage).' },
+          detail: { type: Type.STRING, description: 'Clear observational detail visible in the uploaded photo.' },
+        },
+        required: ['label', 'detail'],
+      },
+    },
+    treatments: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          label: { type: Type.STRING, description: 'Short step label (e.g., Immediate Actions, Biological Option, Chemical Option, Safety Precautions).' },
+          detail: { type: Type.STRING, description: 'Practical, safe treatment instruction.' },
+        },
+        required: ['label', 'detail'],
+      },
+    },
+    preventions: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          label: { type: Type.STRING, description: 'Short category label (e.g., Watering, Soil Management, Sunlight, Air Circulation, Plant Hygiene).' },
+          detail: { type: Type.STRING, description: 'Concrete preventive horticulture advice.' },
+        },
+        required: ['label', 'detail'],
+      },
+    },
+  },
+  required: [
+    'isPlant',
+    'isClear',
+    'uncertainReason',
+    'plantName',
+    'plantCategory',
+    'scientificName',
+    'diseaseName',
+    'severity',
+    'severityLabel',
+    'confidence',
+    'diseaseCategory',
+    'diseaseStatus',
+    'pathogen',
+    'description',
+    'symptoms',
+    'treatments',
+    'preventions',
+  ],
+};
+
+function getApiKey(): string {
+  const raw = process.env.GEMINI_API_KEY?.trim();
+  if (!raw || raw === 'MY_GEMINI_API_KEY' || raw === 'your_api_key_here') {
+    throw new GeminiServiceError(
+      500,
+      'MISSING_API_KEY',
+      'GEMINI_API_KEY is not configured. Add a valid Gemini API key in .env (local) or Vercel Project Settings > Environment Variables.',
+    );
+  }
+  return raw;
+}
+
+export function getGeminiClient(): GoogleGenAI {
+  return new GoogleGenAI({ apiKey: getApiKey() });
+}
+
+function getConfiguredModels(): string[] {
+  const candidates = [
+    process.env.GEMINI_MODEL?.trim(),
+    process.env.GEMINI_PRIMARY_MODEL?.trim(),
+    'gemini-3.5-flash-lite',
+    process.env.GEMINI_FALLBACK_MODEL?.trim(),
+    'gemini-3.5-flash',
+    'gemini-2.5-flash-lite',
+  ].filter((m): m is string => Boolean(m && m !== 'your_verified_vision_model'));
+
+  return Array.from(new Set(candidates));
+}
+
+export function mapGeminiError(err: unknown): GeminiServiceError {
+  if (err instanceof GeminiServiceError) {
+    return err;
+  }
+
+  const msg = err instanceof Error ? err.message : String(err);
+  const lower = msg.toLowerCase();
+
+  if (lower.includes('401') || lower.includes('unauthenticated') || lower.includes('api_key_invalid') || lower.includes('api key not valid')) {
+    return new GeminiServiceError(
+      401,
+      'INVALID_API_KEY',
+      'Invalid Gemini API credentials. Please verify GEMINI_API_KEY in your environment variables.',
+    );
+  }
+  if (lower.includes('403') || lower.includes('permission_denied')) {
+    return new GeminiServiceError(
+      403,
+      'API_PERMISSION_DENIED',
+      'Gemini API access or permission denied. Check API key permissions and billing/quota status.',
+    );
+  }
+  if (lower.includes('404') || lower.includes('not_found') || lower.includes('no longer available')) {
+    return new GeminiServiceError(
+      404,
+      'MODEL_NOT_FOUND',
+      'Configured Gemini vision model is unavailable. Verify GEMINI_MODEL in your environment variables.',
+    );
+  }
+  if (lower.includes('413') || lower.includes('payload too large')) {
+    return new GeminiServiceError(
+      413,
+      'PAYLOAD_TOO_LARGE',
+      'Image payload is too large for processing. Please upload a smaller image under 10 MB.',
+    );
+  }
+  if (lower.includes('429') || lower.includes('resource_exhausted') || lower.includes('rate limit') || lower.includes('quota')) {
+    return new GeminiServiceError(
+      429,
+      'RATE_LIMIT_EXCEEDED',
+      'Gemini API rate limit exceeded. Please wait a moment and retry.',
+    );
+  }
+  if (lower.includes('504') || lower.includes('timeout') || lower.includes('timed out') || lower.includes('abort')) {
+    return new GeminiServiceError(
+      504,
+      'REQUEST_TIMEOUT',
+      'The AI analysis request timed out. Please retry with a clear photo.',
+    );
+  }
+  if (lower.includes('503') || lower.includes('unavailable') || lower.includes('overloaded') || lower.includes('high demand')) {
+    return new GeminiServiceError(
+      503,
+      'AI_SERVICE_UNAVAILABLE',
+      'Plant analysis service is temporarily unavailable due to high demand. Please retry shortly.',
+    );
+  }
+
+  return new GeminiServiceError(
+    500,
+    'INTERNAL_ERROR',
+    process.env.NODE_ENV === 'development'
+      ? msg || 'Unexpected error during Gemini analysis.'
+      : 'Plant analysis failed due to an internal server error.',
+  );
+}
+
+function isRetryableError(err: unknown): boolean {
+  const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  return (
+    msg.includes('503') ||
+    msg.includes('429') ||
+    msg.includes('resource_exhausted') ||
+    msg.includes('high demand') ||
+    msg.includes('overloaded') ||
+    msg.includes('unavailable') ||
+    msg.includes('econnreset') ||
+    msg.includes('etimedout')
+  );
+}
+
+function normalizeDiagnosis(raw: Record<string, unknown>): NormalizedDiagnosis {
+  const validSeverities = new Set(['Healthy', 'Mild', 'Moderate', 'Severe', 'Uncertain']);
+  const severity =
+    typeof raw.severity === 'string' && validSeverities.has(raw.severity)
+      ? (raw.severity as NormalizedDiagnosis['severity'])
+      : 'Uncertain';
+
+  const toTips = (val: unknown) =>
+    Array.isArray(val)
+      ? val
+          .filter(
+            (item): item is { label: string; detail: string } =>
+              Boolean(
+                item &&
+                  typeof item === 'object' &&
+                  typeof (item as { label?: unknown }).label === 'string' &&
+                  typeof (item as { detail?: unknown }).detail === 'string',
+              ),
+          )
+          .slice(0, 5)
+      : [];
+
+  const confidenceNum = typeof raw.confidence === 'number' ? raw.confidence : Number(raw.confidence) || 0;
+
+  return {
+    isPlant: Boolean(raw.isPlant),
+    isClear: Boolean(raw.isClear),
+    uncertainReason: typeof raw.uncertainReason === 'string' ? raw.uncertainReason : '',
+    plantName: typeof raw.plantName === 'string' && raw.plantName.trim() ? raw.plantName.trim() : 'Unknown Specimen',
+    plantCategory: typeof raw.plantCategory === 'string' && raw.plantCategory.trim() ? raw.plantCategory.trim() : 'Botanical Sample',
+    scientificName: typeof raw.scientificName === 'string' && raw.scientificName.trim() ? raw.scientificName.trim() : 'Species undetermined',
+    diseaseName: typeof raw.diseaseName === 'string' && raw.diseaseName.trim() ? raw.diseaseName.trim() : 'Unclassified Condition',
+    severity,
+    severityLabel: typeof raw.severityLabel === 'string' && raw.severityLabel.trim() ? raw.severityLabel.trim() : `${severity} Severity`,
+    confidence: Math.max(0, Math.min(100, Math.round(confidenceNum))),
+    diseaseCategory: typeof raw.diseaseCategory === 'string' && raw.diseaseCategory.trim() ? raw.diseaseCategory.trim() : 'Screening Result',
+    diseaseStatus: typeof raw.diseaseStatus === 'string' && raw.diseaseStatus.trim() ? raw.diseaseStatus.trim() : 'Inspection Needed',
+    pathogen: typeof raw.pathogen === 'string' && raw.pathogen.trim() ? raw.pathogen.trim() : 'Undetermined',
+    description: typeof raw.description === 'string' ? raw.description.trim() : '',
+    symptoms: toTips(raw.symptoms),
+    treatments: toTips(raw.treatments),
+    preventions: toTips(raw.preventions),
+  };
+}
+
+export function prepareImageInput(imageBase64: unknown, mimeType: unknown): { cleanBase64: string; mimeType: string } {
+  if (typeof imageBase64 !== 'string' || !imageBase64.trim()) {
+    throw new GeminiServiceError(400, 'INVALID_IMAGE', 'Missing image data for analysis.');
+  }
+
+  let detectedMime = typeof mimeType === 'string' ? mimeType.trim().toLowerCase() : '';
+  const dataUrlMatch = imageBase64.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
+  if (dataUrlMatch && !detectedMime) {
+    detectedMime = dataUrlMatch[1].toLowerCase();
+  }
+
+  if (detectedMime === 'image/jpg') {
+    detectedMime = 'image/jpeg';
+  }
+
+  if (!ALLOWED_MIME_TYPES.has(detectedMime)) {
+    throw new GeminiServiceError(
+      400,
+      'INVALID_IMAGE',
+      'Unsupported image format. Please upload a JPG, JPEG, PNG, or WEBP image.',
+    );
+  }
+
+  const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '').trim();
+  if (!cleanBase64 || cleanBase64.length < 32) {
+    throw new GeminiServiceError(400, 'INVALID_IMAGE', 'Uploaded image data is empty or corrupted.');
+  }
+
+  if (cleanBase64.length > MAX_BASE64_LENGTH) {
+    throw new GeminiServiceError(413, 'PAYLOAD_TOO_LARGE', 'Image exceeds the 10 MB limit after encoding.');
+  }
+
+  return { cleanBase64, mimeType: detectedMime };
+}
+
+export async function analyzePlantImage(
+  imageBase64: unknown,
+  mimeType: unknown,
+): Promise<{ diagnosis: NormalizedDiagnosis; modelUsed: string }> {
+  const { cleanBase64, mimeType: normalizedMime } = prepareImageInput(imageBase64, mimeType);
+  const ai = getGeminiClient();
+  const models = getConfiguredModels();
+
+  let lastError: unknown = null;
+
+  for (const model of models) {
+    const maxAttempts = 2;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      try {
+        const response = await ai.models.generateContent({
+          model,
+          contents: [
+            {
+              inlineData: {
+                mimeType: normalizedMime,
+                data: cleanBase64,
+              },
+            },
+            {
+              text: 'Inspect this exact uploaded image and return a complete botanical disease diagnosis, observed symptoms, treatment solution, and prevention report in JSON.',
+            },
+          ],
+          config: {
+            systemInstruction:
+              'You are PlantCare AI, a senior plant pathologist and horticultural diagnostician. ' +
+              'Inspect the exact uploaded image carefully. First verify whether the photo depicts a plant/leaf/stem/flower/crop and whether focus and lighting are sufficient. ' +
+              'If it is not a plant, set isPlant to false, severity to "Uncertain", confidence below 35, and explain clearly in uncertainReason. ' +
+              'If it is too blurry or dark to judge reliably, set isClear to false, severity to "Uncertain", confidence below 50, and explain in uncertainReason. ' +
+              'If the plant is healthy with no visible disease symptoms, set severity to "Healthy", diseaseName to "Healthy Foliage", pathogen to "None detected", and note that no obvious disease symptoms are visible. ' +
+              'Describe only symptoms actually visible in the photo (spots, yellowing, brown patches, lesions, damage). Include immediate actions, biological and chemical treatment options with safety precautions, and prevention (watering, soil, sunlight, air circulation, hygiene).',
+            responseMimeType: 'application/json',
+            responseSchema: DIAGNOSIS_SCHEMA,
+            temperature: 0.2,
+          },
+        });
+
+        const rawText = response.text?.trim();
+        if (!rawText) {
+          throw new GeminiServiceError(502, 'INVALID_AI_RESPONSE', 'Gemini returned an empty response.');
+        }
+
+        const parsed = JSON.parse(rawText) as Record<string, unknown>;
+        return {
+          diagnosis: normalizeDiagnosis(parsed),
+          modelUsed: model,
+        };
+      } catch (err: unknown) {
+        lastError = err;
+        const mapped = mapGeminiError(err);
+        // Do not retry auth, permission, or invalid payload errors
+        if (
+          mapped.code === 'INVALID_API_KEY' ||
+          mapped.code === 'API_PERMISSION_DENIED' ||
+          mapped.code === 'INVALID_IMAGE' ||
+          mapped.code === 'PAYLOAD_TOO_LARGE'
+        ) {
+          throw mapped;
+        }
+        // If model not found (404), move straight to the next fallback model
+        if (mapped.code === 'MODEL_NOT_FOUND') {
+          break;
+        }
+        if (isRetryableError(err) && attempt < maxAttempts - 1) {
+          const delay = 800 * Math.pow(2, attempt) + Math.random() * 400;
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          continue;
+        }
+        break;
+      }
+    }
+  }
+
+  throw mapGeminiError(lastError);
+}
+
+export async function chatWithPlantAssistant(params: {
+  messages: Array<{ role: 'user' | 'assistant'; text: string }>;
+  language?: string;
+  activePlantContext?: string;
+}): Promise<string> {
+  const ai = getGeminiClient();
+  const models = getConfiguredModels();
+
+  const langInstruction =
+    params.language === 'ur'
+      ? 'Respond in natural, clear Urdu script (اردو). Keep botanical or chemical product terms easy to understand.'
+      : 'Respond in clear, friendly English unless the user explicitly writes in Urdu, in which case reply in Urdu.';
+
+  const contextNote =
+    params.activePlantContext && typeof params.activePlantContext === 'string'
+      ? ` Current scan context on screen: ${params.activePlantContext}`
+      : '';
+
+  const contents = params.messages.slice(-10).map((m) => ({
+    role: m.role === 'user' ? 'user' : 'model',
+    parts: [{ text: m.text }],
+  }));
+
+  let lastError: unknown = null;
+
+  for (const model of models) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          systemInstruction:
+            'You are PlantCare Assistant, a helpful bilingual (English & Urdu) plant care and plant pathology expert. ' +
+            'Give practical, safe, concise guidance (2-4 sentences or short bullet points) on leaf diseases, watering, soil, pruning, and organic or safe treatments. ' +
+            'Remind users when needed that visual guidance complements—not replaces—lab pathology. ' +
+            langInstruction +
+            contextNote,
+          temperature: 0.4,
+        },
+      });
+
+      const reply = response.text?.trim();
+      if (reply) {
+        return reply;
+      }
+    } catch (err) {
+      lastError = err;
+      const mapped = mapGeminiError(err);
+      if (mapped.code === 'INVALID_API_KEY' || mapped.code === 'API_PERMISSION_DENIED') {
+        throw mapped;
+      }
+    }
+  }
+
+  throw mapGeminiError(lastError);
+}
