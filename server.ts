@@ -7,6 +7,7 @@ import {
   analyzePlantImage,
   chatWithPlantAssistant,
   GeminiServiceError,
+  getHealthDiagnostic,
   mapGeminiError,
 } from './lib/gemini.js';
 
@@ -91,6 +92,18 @@ async function handleChatRequest(req: express.Request, res: express.Response) {
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '16mb' }));
+
+  app.get('/api/health', async (req, res) => {
+    const wantsConnectivity = req.query.check === 'connectivity';
+    const expectedToken = process.env.HEALTH_CHECK_TOKEN?.trim();
+    const providedToken =
+      typeof req.headers['x-health-token'] === 'string' ? req.headers['x-health-token'].trim() : '';
+    const isAuthorized =
+      process.env.NODE_ENV !== 'production' || Boolean(expectedToken && providedToken === expectedToken);
+
+    const diagnostic = await getHealthDiagnostic(wantsConnectivity && isAuthorized);
+    res.status(diagnostic.geminiKeyDetected ? 200 : 500).json(diagnostic);
+  });
 
   app.post('/api/analyze-plant', handleAnalyzeRequest);
   app.post('/api/detect', handleAnalyzeRequest);

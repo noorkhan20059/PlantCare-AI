@@ -1,9 +1,15 @@
 import { GoogleGenAI, Type } from '@google/genai';
+import {
+  getGeminiApiKey,
+  getGeminiModelCandidates,
+  getServerEnvStatus,
+} from './env.js';
 
 export const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 export const MAX_BASE64_LENGTH = 14 * 1024 * 1024; // ~10 MB binary
 
 export type GeminiErrorCode =
+  | 'MISSING_GEMINI_API_KEY'
   | 'CONFIGURATION_ERROR'
   | 'INVALID_IMAGE'
   | 'IMAGE_TOO_LARGE'
@@ -162,33 +168,54 @@ const DIAGNOSIS_SCHEMA = {
   ],
 };
 
-function getApiKey(): string {
-  const raw = process.env.GEMINI_API_KEY?.trim();
-  if (!raw || raw === 'MY_GEMINI_API_KEY' || raw === 'your_api_key_here') {
+function requireApiKey(): string {
+  const key = getGeminiApiKey();
+  if (!key) {
     throw new GeminiServiceError(
       500,
-      'CONFIGURATION_ERROR',
-      'Server configuration error: GEMINI_API_KEY is missing. Add GEMINI_API_KEY in Vercel Project Settings > Environment Variables and redeploy.',
+      'MISSING_GEMINI_API_KEY',
+      'Gemini API key is not configured for this deployment.',
     );
   }
-  return raw;
+  return key;
 }
 
 export function getGeminiClient(): GoogleGenAI {
-  return new GoogleGenAI({ apiKey: getApiKey() });
+  return new GoogleGenAI({ apiKey: requireApiKey() });
 }
 
 function getConfiguredModels(): string[] {
-  const candidates = [
-    process.env.GEMINI_MODEL?.trim(),
-    process.env.GEMINI_PRIMARY_MODEL?.trim(),
-    'gemini-3.5-flash-lite',
-    process.env.GEMINI_FALLBACK_MODEL?.trim(),
-    'gemini-3.5-flash',
-    'gemini-2.5-flash-lite',
-  ].filter((m): m is string => Boolean(m && m !== 'your_verified_vision_model'));
+  return getGeminiModelCandidates();
+}
 
-  return Array.from(new Set(candidates));
+export async function getHealthDiagnostic(runConnectivityCheck = false) {
+  const envStatus = getServerEnvStatus();
+  let clientInitialized = false;
+  let connectivityStatus: 'skipped' | 'ok' | 'failed' = 'skipped';
+
+  if (envStatus.geminiKeyDetected) {
+    try {
+      const ai = getGeminiClient();
+      clientInitialized = true;
+      if (runConnectivityCheck) {
+        const modelInfo = await ai.models.get({ model: envStatus.configuredModel });
+        connectivityStatus = modelInfo?.name ? 'ok' : 'failed';
+      }
+    } catch {
+      connectivityStatus = runConnectivityCheck ? 'failed' : 'skipped';
+    }
+  }
+
+  return {
+    status: envStatus.geminiKeyDetected ? 'configured' : 'misconfigured',
+    geminiKeyDetected: envStatus.geminiKeyDetected,
+    modelConfigured: envStatus.modelConfigured,
+    configuredModel: envStatus.configuredModel,
+    clientInitialized,
+    connectivityStatus,
+    serverRuntime: envStatus.serverRuntime,
+    environment: envStatus.environment,
+  };
 }
 
 export function mapGeminiError(err: unknown): GeminiServiceError {
@@ -438,6 +465,7 @@ export async function analyzePlantImage(
         const mapped = mapGeminiError(err);
         console.warn(`[PlantCare API] Attempt failed: model=${model}, status=${mapped.status}, code=${mapped.code}`);
         if (
+          mapped.code === 'MISSING_GEMINI_API_KEY' ||
           mapped.code === 'CONFIGURATION_ERROR' ||
           mapped.code === 'GEMINI_AUTH_ERROR' ||
           mapped.code === 'INVALID_IMAGE' ||
@@ -509,7 +537,11 @@ export async function chatWithPlantAssistant(params: {
     } catch (err) {
       lastError = err;
       const mapped = mapGeminiError(err);
-      if (mapped.code === 'CONFIGURATION_ERROR' || mapped.code === 'GEMINI_AUTH_ERROR') {
+      if (
+        mapped.code === 'MISSING_GEMINI_API_KEY' ||
+        mapped.code === 'CONFIGURATION_ERROR' ||
+        mapped.code === 'GEMINI_AUTH_ERROR'
+      ) {
         throw mapped;
       }
     }

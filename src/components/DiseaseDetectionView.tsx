@@ -40,15 +40,18 @@ interface DiseaseDetectionViewProps {
 
 const VALID_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 const MAX_BYTES = 10 * 1024 * 1024;
-const REQUEST_TIMEOUT_MS = 45000;
+const REQUEST_TIMEOUT_MS = 60000;
 
 type AnalysisStatus = 'EMPTY' | 'IMAGE_SELECTED' | 'ANALYZING' | 'SUCCESS' | 'ERROR';
 
 function formatApiError(status: number, code?: string, serverMessage?: string): string {
-  if (serverMessage) return serverMessage;
-  if (code === 'CONFIGURATION_ERROR') {
-    return 'Server configuration error: GEMINI_API_KEY is missing in environment variables.';
+  if (code === 'MISSING_GEMINI_API_KEY' || code === 'CONFIGURATION_ERROR') {
+    return (
+      serverMessage ||
+      'Gemini API key is not configured for this deployment. Add GEMINI_API_KEY in Vercel Project Settings > Environment Variables and redeploy.'
+    );
   }
+  if (serverMessage) return serverMessage;
   if (code === 'GEMINI_AUTH_ERROR') {
     return 'Invalid Gemini API credentials or permissions. Please check GEMINI_API_KEY.';
   }
